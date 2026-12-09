@@ -12,7 +12,6 @@ const elements = {
     messageInput: document.getElementById('messageInput'),
     sendBtn: document.getElementById('sendBtn'),
     resetBtn: document.getElementById('resetBtn'),
-    promptType: document.getElementById('promptType'),
     status: document.getElementById('status'),
     statusText: document.getElementById('statusText'),
     msgCount: document.getElementById('msgCount'),
@@ -41,11 +40,14 @@ async function checkHealth() {
         const response = await fetch(`${API_URL}/health`);
         const data = await response.json();
 
-        if (data.status === 'ok' && data.openaiConfigured) {
+        // mistralConfigured : nouveau backend ; openaiConfigured : ancien backend
+        const apiConfigured = data.mistralConfigured ?? data.openaiConfigured;
+
+        if (data.status === 'ok' && apiConfigured) {
             updateStatus('connected', 'Connecté au serveur');
-        } else if (!data.openaiConfigured) {
-            updateStatus('error', 'Serveur OK mais OpenAI non configuré');
-            showErrorMessage('Le serveur backend n\'a pas de clé API OpenAI configurée. Vérifiez le fichier .env du backend.');
+        } else if (!apiConfigured) {
+            updateStatus('error', 'Serveur OK mais clé API non configurée');
+            showErrorMessage('Le serveur backend n\'a pas de clé API Mistral configurée. Vérifiez les variables d\'environnement du backend.');
         } else {
             updateStatus('error', 'Erreur de connexion');
         }
@@ -59,15 +61,12 @@ async function checkHealth() {
 // Créer une nouvelle session
 async function createSession() {
     try {
-        const promptType = elements.promptType.value;
-
         const response = await fetch(`${API_URL}/api/sessions`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                promptType,
                 context: {
                     tpSubject: 'Travaux Pratiques',
                     studentLevel: 'tous niveaux'
@@ -104,7 +103,6 @@ function attachEventListeners() {
 
     elements.resetBtn.addEventListener('click', resetConversation);
 
-    elements.promptType.addEventListener('change', resetConversation);
 }
 
 // Envoyer un message
@@ -354,7 +352,6 @@ function setLoading(loading) {
     elements.sendBtn.disabled = loading;
     elements.messageInput.disabled = loading;
     elements.resetBtn.disabled = loading;
-    elements.promptType.disabled = loading;
 }
 
 // Afficher un message d'erreur
