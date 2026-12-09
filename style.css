@@ -464,13 +464,20 @@ header h1 {
 }
 
 .btn-secondary {
-    background: white;
-    color: white;
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    background: #d4af37;
+    color: #0f3d13;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-.btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.2);
+.btn-secondary:hover:not(:disabled) {
+    background: #e6c556;
+    transform: translateY(-2px);
+}
+
+.btn-secondary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 footer {
