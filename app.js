@@ -37,7 +37,7 @@ async function init() {
 // Vérifier la santé du serveur
 async function checkHealth() {
     try {
-        const response = await fetch(`${API_URL}/health`);
+        const response = await fetch(`${API_URL}/health`, { cache: 'no-store' });
         const data = await response.json();
 
         // mistralConfigured : nouveau backend ; openaiConfigured : ancien backend
@@ -54,7 +54,7 @@ async function checkHealth() {
     } catch (error) {
         console.error('Erreur de connexion au serveur:', error);
         updateStatus('error', 'Impossible de se connecter au serveur');
-        showErrorMessage('Impossible de se connecter au serveur. Vérifiez que le backend est bien démarré sur le port 3000.');
+        showErrorMessage(`Impossible de joindre le serveur du bot (détail : ${error.name}: ${error.message}). Essaie de recharger la page, en navigation privée ou sans bloqueur de pubs, ou via une autre connexion (4G).`);
     }
 }
 
@@ -62,6 +62,7 @@ async function checkHealth() {
 async function createSession() {
     try {
         const response = await fetch(`${API_URL}/api/sessions`, {
+            cache: 'no-store',
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -127,6 +128,7 @@ async function sendMessage() {
 
     try {
         const response = await fetch(`${API_URL}/api/chat`, {
+            cache: 'no-store',
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
