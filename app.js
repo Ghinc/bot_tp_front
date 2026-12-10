@@ -192,7 +192,8 @@ function formatMarkdown(text) {
     text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
     // Remplacer l'italique * (mais pas dans les listes)
-    text = text.replace(/(?<![\s])\*([^*\n]+)\*(?![\s]*\n)/g, '<em>$1</em>');
+    // Pas de lookbehind (?<!...) : il fait planter tout le script sur Safari < 16.4
+    text = text.replace(/(^|[^\s])\*([^*\n]+)\*(?![\s]*\n)/g, '$1<em>$2</em>');
 
     // Remplacer les listes à puces (APRÈS italique)
     text = text.replace(/^[\s]*[-*] (.*?)$/gm, '<li>$1</li>');
